@@ -10,6 +10,14 @@
     },
     "uniqueKey": {
       "type": "string"
+    },
+    "publicNetworkAccess": {
+      "type": "string",
+      "defaultValue": "Disabled",
+      "allowedValues": [
+        "Enabled",
+        "Disabled"
+      ]
     }
   },
   "variables": {
@@ -43,6 +51,7 @@
       "properties": {
         "accessPolicies": [],
         "enableSoftDelete": true,
+        "enablePurgeProtection": true,
         "softDeleteRetentionInDays": 30,
         "sku": {
           "family": "A",
@@ -62,6 +71,8 @@
       },
       "kind": "StorageV2",
       "properties": {
+        "allowBlobPublicAccess": false,
+        "minimumTlsVersion": "TLS1_2",
         "encryption": {
           "keySource": "Microsoft.Storage",
           "services": {
@@ -95,6 +106,7 @@
         "applicationInsights": "[variables('appInsights')]",
         "friendlyName": "[parameters('azureMLName')]",
         "keyVault": "[variables('keyVault')]",
+        "publicNetworkAccess": "[parameters('publicNetworkAccess')]",
         "storageAccount": "[variables('dataAccount')]"
       },
       "identity": {
