@@ -25,7 +25,7 @@ stages:
     TridentWorkloadTypeShort: ${{parameters.TridentWorkloadTypeShort}}
     DeployLocation: ${{parameters.DeployLocation}}
     TestPostfix: "-stable"
-    DefaultWorkingDirectory: ${{parameters.DeployLocation}}
+    DefaultWorkingDirectory: ${{parameters.DefaultWorkingDirectory}}
     Template: ${{parameters.Template}}
     ProjectLocation: ${{parameters.ProjectLocation}}
     PythonPath: ${{parameters.PythonPath}}
