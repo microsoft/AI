@@ -43,7 +43,7 @@ stages:
     TridentWorkloadTypeShort: ${{parameters.TridentWorkloadTypeShort}}
     DeployLocation: ${{parameters.DeployLocation}}
     TestPostfix: ${{parameters.TestPostfix}}
-    DefaultWorkingDirectory: ${{parameters.DeployLocation}}
+    DefaultWorkingDirectory: ${{parameters.DefaultWorkingDirectory}}
     Template: ${{parameters.Template}}
     ProjectLocation: ${{parameters.ProjectLocation}}
     PythonPath: ${{parameters.PythonPath}}
@@ -75,7 +75,7 @@ stages:
       TridentWorkloadTypeShort: ${{parameters.TridentWorkloadTypeShort}}
       DeployLocation: westus2
       TestPostfix: ${{parameters.TestPostfix}}
-      DefaultWorkingDirectory: ${{parameters.DeployLocation}}
+      DefaultWorkingDirectory: ${{parameters.DefaultWorkingDirectory}}
       Template: ${{parameters.Template}}
       ProjectLocation: ${{parameters.ProjectLocation}}
       PythonPath: ${{parameters.PythonPath}}
@@ -107,7 +107,7 @@ stages:
       TridentWorkloadTypeShort: ${{parameters.TridentWorkloadTypeShort}}
       DeployLocation: eastus2
       TestPostfix: ${{parameters.TestPostfix}}
-      DefaultWorkingDirectory: ${{parameters.DeployLocation}}
+      DefaultWorkingDirectory: ${{parameters.DefaultWorkingDirectory}}
       Template: ${{parameters.Template}}
       ProjectLocation: ${{parameters.ProjectLocation}}
       PythonPath: ${{parameters.PythonPath}}
@@ -138,7 +138,7 @@ stages:
       TridentWorkloadTypeShort: ${{parameters.TridentWorkloadTypeShort}}
       DeployLocation: ${{parameters.DeployLocation}}
       TestPostfix: "-release"
-      DefaultWorkingDirectory: ${{parameters.DeployLocation}}
+      DefaultWorkingDirectory: ${{parameters.DefaultWorkingDirectory}}
       Template: ${{parameters.Template}}
       ProjectLocation: ${{parameters.ProjectLocation}}
       PythonPath: ${{parameters.PythonPath}}
@@ -169,7 +169,7 @@ stages:
       TridentWorkloadTypeShort: ${{parameters.TridentWorkloadTypeShort}}
       DeployLocation: ${{parameters.DeployLocation}}
       TestPostfix: "-preview"
-      DefaultWorkingDirectory: ${{parameters.DeployLocation}}
+      DefaultWorkingDirectory: ${{parameters.DefaultWorkingDirectory}}
       Template: ${{parameters.Template}}
       ProjectLocation: ${{parameters.ProjectLocation}}
       PythonPath: ${{parameters.PythonPath}}
@@ -200,7 +200,7 @@ stages:
       TridentWorkloadTypeShort: ${{parameters.TridentWorkloadTypeShort}}
       DeployLocation: ${{parameters.DeployLocation}}
       TestPostfix: "-master"
-      DefaultWorkingDirectory: ${{parameters.DeployLocation}}
+      DefaultWorkingDirectory: ${{parameters.DefaultWorkingDirectory}}
       Template: ${{parameters.Template}}
       ProjectLocation: ${{parameters.ProjectLocation}}
       PythonPath: ${{parameters.PythonPath}}
