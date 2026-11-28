@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iot-anomaly-detection"
+version = "1.0.0"
+description = "Production-ready, zero-pickle IoT sensor anomaly detection service and batch scoring pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = [
+    "numpy>=1.26,<3.0",
+    "pandas>=2.1,<4.0",
+    "scipy>=1.11,<2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+iot-anomaly = "anomaly_detection.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
