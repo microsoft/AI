@@ -40,7 +40,7 @@ stages:
             displayName: 'Install dependencies'
           - task: TwineAuthenticate@1
             inputs:
-              artifactFeed: $(candidate)
+              artifactFeed: $(repo)/$(release)
             displayName: 'Twine Authenticate'
           - script: |                        
               python setup.py sdist bdist_wheel
@@ -82,7 +82,7 @@ stages:
               - ${{ parameters.before }}
             - script: |
                 pip install $(module)
-                pytest tests/integration --durations 0 --junitxml=junit/test-results.xml --cov=cdm2ai --cov-report=xml
+                pytest tests/integration --durations 0 --junitxml=junit/test-results.xml --cov=$(module) --cov-report=xml
               displayName: 'pytest'
             - task: PublishTestResults@2
               condition: succeededOrFailed()
