@@ -87,7 +87,7 @@ class AnomalyRequestHandler(BaseHTTPRequestHandler):
     server: AnomalyHTTPServer
     protocol_version = "HTTP/1.1"
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         return
 
     def _send_json(self, status: HTTPStatus, body: dict[str, Any], request_id: str | None = None) -> None:
@@ -101,7 +101,7 @@ class AnomalyRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         req_id = uuid.uuid4().hex[:12]
         start_t = time.perf_counter()
         path = self.path.split("?", 1)[0]
@@ -129,7 +129,7 @@ class AnomalyRequestHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found", "request_id": req_id}, req_id)
         self.server.metrics.record_request((time.perf_counter() - start_t) * 1000.0, is_error=True)
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         req_id = uuid.uuid4().hex[:12]
         start_t = time.perf_counter()
         path = self.path.split("?", 1)[0]

@@ -18,8 +18,8 @@ REAL_SENSOR_CSV = REPO_ROOT / "ai200-architectures" / "DeployMLModelPipelines" /
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from anomaly_detection.config import DriftConfig, TrainingConfig  # noqa: E402
-from anomaly_detection.pipeline import ModelRegistry, score_batch, train_all_models  # noqa: E402
+from anomaly_detection.config import DriftConfig, TrainingConfig
+from anomaly_detection.pipeline import ModelRegistry, score_batch, train_all_models
 
 
 class TestPipelineEndToEnd(unittest.TestCase):

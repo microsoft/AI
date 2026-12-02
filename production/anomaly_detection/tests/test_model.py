@@ -15,9 +15,9 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from anomaly_detection.config import TrainingConfig  # noqa: E402
-from anomaly_detection.model import ModelArtifact, OneClassRBFSVM, RobustStandardScaler  # noqa: E402
-from anomaly_detection.schemas import ModelIntegrityError, ValidationError  # noqa: E402
+from anomaly_detection.config import TrainingConfig
+from anomaly_detection.model import ModelArtifact, OneClassRBFSVM, RobustStandardScaler
+from anomaly_detection.schemas import ModelIntegrityError, ValidationError
 
 
 class TestOneClassRBFSVM(unittest.TestCase):

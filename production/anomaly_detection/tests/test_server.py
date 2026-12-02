@@ -19,9 +19,9 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from anomaly_detection.config import ServerConfig, TrainingConfig  # noqa: E402
-from anomaly_detection.model import ModelArtifact  # noqa: E402
-from anomaly_detection.server import create_server  # noqa: E402
+from anomaly_detection.config import ServerConfig, TrainingConfig
+from anomaly_detection.model import ModelArtifact
+from anomaly_detection.server import create_server
 
 _DIRECT_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 

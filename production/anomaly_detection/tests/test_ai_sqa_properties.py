@@ -19,12 +19,12 @@ REAL_SENSOR_CSV = REPO_ROOT / "ai200-architectures" / "DeployMLModelPipelines" /
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from anomaly_detection.cli import main as cli_main  # noqa: E402
-from anomaly_detection.config import DriftConfig, ServerConfig, TrainingConfig  # noqa: E402
-from anomaly_detection.drift import build_reference_distribution, compute_drift_report  # noqa: E402
-from anomaly_detection.model import ModelArtifact, OneClassRBFSVM, RobustStandardScaler  # noqa: E402
-from anomaly_detection.pipeline import ModelRegistry, score_batch, train_all_models  # noqa: E402
-from anomaly_detection.schemas import (  # noqa: E402
+from anomaly_detection.cli import main as cli_main
+from anomaly_detection.config import DriftConfig, ServerConfig, TrainingConfig
+from anomaly_detection.drift import build_reference_distribution, compute_drift_report
+from anomaly_detection.model import ModelArtifact, OneClassRBFSVM, RobustStandardScaler
+from anomaly_detection.pipeline import ModelRegistry, score_batch, train_all_models
+from anomaly_detection.schemas import (
     ModelIntegrityError,
     ModelNotFoundError,
     ValidationError,
