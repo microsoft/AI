@@ -7,11 +7,12 @@ parameters:
   workspacename: "dcibws"
   azureregion: "westus"
   python_path: "{{cookiecutter.project_name}}"
+  python_secret_root: "./"
   timeoutInMinutes: 90
 
 steps:
 - task: AzureCLI@1
-  displayName: ${{parameters.notebook}}
+  displayName: 'Create AML Workspace'
   inputs:
     azureSubscription: ${{parameters.azureSubscription}}
     scriptLocation: inlineScript
