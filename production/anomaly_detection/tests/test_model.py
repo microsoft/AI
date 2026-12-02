@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -80,6 +81,36 @@ class TestOneClassRBFSVM(unittest.TestCase):
             model_path.write_text(json.dumps(raw), encoding="utf-8")
             with self.assertRaises(ModelIntegrityError):
                 ModelArtifact.load(model_path)
+
+    def test_artifact_rejects_unsupported_schema_model_type_and_nan_json(self) -> None:
+        rng = np.random.default_rng(124)
+        values = rng.normal(loc=25.0, scale=2.0, size=100)
+        artifact = ModelArtifact.fit_sensor(device=2, sensor=3, values=values, config=TrainingConfig(nu=0.05))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base_path = Path(tmp) / "model_2_3.json"
+            artifact.save(base_path)
+            raw = json.loads(base_path.read_text(encoding="utf-8"))
+
+            for field, bad_value in (("schema_version", "9.9.9"), ("model_type", "OtherModel")):
+                tampered = json.loads(json.dumps(raw))
+                tampered["payload"][field] = bad_value
+                canonical = json.dumps(
+                    tampered["payload"], sort_keys=True, separators=(",", ":"), allow_nan=False
+                ).encode("utf-8")
+                tampered["sha256"] = hashlib.sha256(canonical).hexdigest()
+                bad_path = Path(tmp) / f"bad_{field}.json"
+                bad_path.write_text(json.dumps(tampered), encoding="utf-8")
+                with self.assertRaises(ModelIntegrityError):
+                    ModelArtifact.load(bad_path)
+
+            nan_path = Path(tmp) / "nan_rho.json"
+            rho_val = repr(raw["payload"]["svm"]["rho"])
+            nan_text = base_path.read_text(encoding="utf-8").replace(f'"rho": {rho_val}', '"rho": NaN', 1)
+            self.assertIn(": NaN", nan_text)
+            nan_path.write_text(nan_text, encoding="utf-8")
+            with self.assertRaises(ModelIntegrityError):
+                ModelArtifact.load(nan_path)
 
     def test_zero_pickle_imports_in_package(self) -> None:
         for py_file in SRC_DIR.rglob("*.py"):

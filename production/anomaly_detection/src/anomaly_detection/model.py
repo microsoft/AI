@@ -5,12 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
+import hmac
 import json
 import math
 import os
 from pathlib import Path
 import tempfile
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 
@@ -32,6 +33,10 @@ def _validate_2d_finite(X: np.ndarray, name: str = "X") -> np.ndarray:
 
 def _canonical_json_bytes(payload: dict[str, Any]) -> bytes:
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _reject_json_constant(token: str) -> Any:
+    raise ValueError(f"Non-standard JSON constant is not allowed: {token}")
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
@@ -296,6 +301,9 @@ class OneClassRBFSVM:
 class ModelArtifact:
     """Self-contained, integrity-checked model bundle for one (Device, Sensor) stream."""
 
+    SUPPORTED_SCHEMA_VERSION: ClassVar[str] = "1.0.0"
+    EXPECTED_MODEL_TYPE: ClassVar[str] = "OneClassRBFSVM"
+
     device: int
     sensor: int
     scaler: RobustStandardScaler
@@ -384,7 +392,7 @@ class ModelArtifact:
     def to_payload(self) -> dict[str, Any]:
         return {
             "schema_version": self.schema_version,
-            "model_type": "OneClassRBFSVM",
+            "model_type": self.EXPECTED_MODEL_TYPE,
             "device": int(self.device),
             "sensor": int(self.sensor),
             "trained_at_utc": self.trained_at_utc,
@@ -408,7 +416,7 @@ class ModelArtifact:
         """Load and SHA-256-verify a JSON model artifact without pickle."""
         file_path = Path(path)
         try:
-            raw_obj = json.loads(file_path.read_text(encoding="utf-8"))
+            raw_obj = json.loads(file_path.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
         except Exception as exc:
             raise ModelIntegrityError(f"Failed to read JSON model artifact {file_path}: {exc}") from exc
 
@@ -421,9 +429,23 @@ class ModelArtifact:
             raise ModelIntegrityError(f"Invalid envelope field types in {file_path}")
 
         actual_sha = hashlib.sha256(_canonical_json_bytes(payload)).hexdigest()
-        if actual_sha != expected_sha:
+        if not hmac.compare_digest(actual_sha, expected_sha):
             raise ModelIntegrityError(
                 f"SHA-256 checksum mismatch for {file_path}: expected {expected_sha}, got {actual_sha}"
+            )
+
+        schema_version = payload.get("schema_version")
+        if schema_version != cls.SUPPORTED_SCHEMA_VERSION:
+            raise ModelIntegrityError(
+                f"Unsupported artifact schema_version {schema_version!r} in {file_path}; "
+                f"expected {cls.SUPPORTED_SCHEMA_VERSION!r}"
+            )
+
+        model_type = payload.get("model_type")
+        if model_type != cls.EXPECTED_MODEL_TYPE:
+            raise ModelIntegrityError(
+                f"Unexpected model_type {model_type!r} in {file_path}; "
+                f"expected {cls.EXPECTED_MODEL_TYPE!r}"
             )
 
         try:
