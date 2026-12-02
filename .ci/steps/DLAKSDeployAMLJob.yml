@@ -67,7 +67,7 @@ steps:
     azureSubscription: ${{parameters.azureSubscription}}
     conda: ${{parameters.conda}}
     aks_name: ${{parameters.aks_name}}
-    aks_location: ${{parameters.azureregion}}
+    azureregion: ${{parameters.azureregion}}
     aks_service_name: ${{parameters.aks_service_name}}
     python_path: ${{parameters.python_path}}
 
@@ -78,7 +78,7 @@ steps:
     azureSubscription: ${{parameters.azureSubscription}}
     conda: ${{parameters.conda}}
     aks_name: ${{parameters.aks_name}}
-    aks_location: ${{parameters.azureregion}}
+    azureregion: ${{parameters.azureregion}}
     aks_service_name: ${{parameters.aks_service_name}}
     python_path: ${{parameters.python_path}}
 
@@ -89,13 +89,13 @@ steps:
     azureSubscription: ${{parameters.azureSubscription}}
     conda: ${{parameters.conda}}
     aks_name: ${{parameters.aks_name}}
-    aks_location: ${{parameters.azureregion}}
+    azureregion: ${{parameters.azureregion}}
     aks_service_name: ${{parameters.aks_service_name}}
     python_path: ${{parameters.python_path}}
 
 - template: cleanuptask.yml
   parameters:
     azureSubscription: ${{parameters.azureSubscription}}
-    conda: deployment_aml
+    conda: ${{parameters.conda}}
     azureresourcegroup: ${{parameters.azureresourcegroup}}
     doCleanup: ${{parameters.doCleanup}}

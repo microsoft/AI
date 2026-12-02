@@ -7,15 +7,15 @@ trigger:
     - master
   paths:
     include:
-    - architectures/Python-Keras-RealTimeServing/*
+    - submodules/DeployDeepModelKubernetes/*
 
 pr:
-  branches:    
+  branches:
     include:
     - master
   paths:
    include:
-     - architectures/Python-Keras-RealTimeServing/* 
+     - submodules/DeployDeepModelKubernetes/*
 
 schedules:
 - cron: "0 0 * * *"
@@ -26,21 +26,17 @@ schedules:
   always: true
 
 variables:
-  deployment_name: ''
-  template: ''
   azureSubscription: ''
   azure_subscription: ''
   azureresourcegroup: ''
   workspacename: ''
   azureregion: ''
   aksimagename: ''
-  environment: 'tridant-ai'
-  doCleanup: True
-  alias: '-'
-  project: '-'
-  expires : "2019-08-01"
-  agent: 'AI-GPU'
-  python_path: "$(System.DefaultWorkingDirectory)/architectures/Python-Keras-RealTimeServing/{{cookiecutter.project_name}}/"
+  aks_name: ''
+  aks_service_name: ''
+  conda: 'deployment_aml'
+  doCleanup: true
+  python_path: "$(System.DefaultWorkingDirectory)/submodules/DeployDeepModelKubernetes/{{cookiecutter.project_name}}/Keras_Tensorflow"
 
 jobs:
 - job: AKSDeployAMLJob
@@ -54,45 +50,50 @@ jobs:
   - script: echo Hello, AKSDeployment!
     displayName: 'Builds source for AKSDeploymentTutorialAML/Keras_Tensorflow'
 
-  - template: deploy_rts.yml
+  - template: steps/DLAKSDeployAMLJob.yml
     parameters:
-      azureSubscription: ${{parameters.azureSubscription}}
-      azureresourcegroup: ${{parameters.azureresourcegroup}}
-      location: ${{parameters.azureregion}}
-      alias : ${{parameters.alias}}
-      project : ${{parameters.project}}
-      expires : ${{parameters.expires}}
-      conda: ${{parameters.conda}}
-      azure_subscription: ${{parameters.azure_subscription}}
-      workspacename: ${{parameters.workspacename}}
-      azureregion: ${{parameters.azureregion}}
-      aksimagename: ${{parameters.aksimagename}}
-      aks_name: ${{parameters.aks_name}}
-      aks_location: ${{parameters.azureregion}}
-      aks_service_name: ${{parameters.aks_service_name}}
+      azureSubscription: $(azureSubscription)
+      azure_subscription: $(azure_subscription)
+      location: "submodules/DeployDeepModelKubernetes/{{cookiecutter.project_name}}/Keras_Tensorflow"
+      azureresourcegroup: $(azureresourcegroup)
+      workspacename: $(workspacename)
+      azureregion: $(azureregion)
+      aksimagename: $(aksimagename)
+      aks_name: $(aks_name)
+      aks_service_name: $(aks_service_name)
+      conda: $(conda)
+      doCleanup: $(doCleanup)
       python_path: $(python_path)
 
   - bash: |
       echo Remove All Docker Containers
-      docker stop $(docker ps -a -q)
-      docker rm $(docker ps -a -q)
-      docker rmi $(docker images -q)
+      containers=$(docker ps -a -q)
+      if [ -n "$containers" ]; then
+        docker stop $containers
+        docker rm $containers
+      fi
+      images=$(docker images -q)
+      if [ -n "$images" ]; then
+        docker rmi $images
+      fi
 
       echo Removing extensions
       az extension remove --name azure-cli-iot-ext --debug
       rm -r -f /home/CicdAdmin/.azure/cliextensions/azure-cli-iot-ext
 
       echo Remove Conda Environment
-      conda remove -n deployment_aml --all -q --force -y
+      conda remove -n $(conda) --all -q --force -y
       conda env list
 
       echo Ensure Resource Group Deletion
-      existResponse=$(az group exists -n $(azureresourcegroup))
-      if [ "$existResponse" == "true" ]; then
-        echo Deleting project resource group
-        az group delete --name $(azureresourcegroup) --yes
-      else
-        echo Project resource group did not exist
+      if { [ "$(doCleanup)" = "true" ] || [ "$(doCleanup)" = "True" ]; } && [ -n "$(azureresourcegroup)" ]; then
+        existResponse=$(az group exists -n $(azureresourcegroup))
+        if [ "$existResponse" = "true" ]; then
+          echo Deleting project resource group
+          az group delete --name $(azureresourcegroup) --yes
+        else
+          echo Project resource group did not exist
+        fi
       fi
       echo Done Cleanup
     displayName: 'Cleanup Task'
